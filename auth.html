@@ -57,7 +57,27 @@
       btn.style.display = 'none';
       return;
     }
-    // Yritetään myös automaattisesti; jos selain estää, nappi toimii.
+    var nonce = q.get('n');
+    if (nonce && params.get('code')) {
+      // Koodi talteen palvelimelle: P-app hakee sen itse, kun tämä ikkuna suljetaan.
+      document.getElementById('text').textContent = 'Hetki…';
+      fetch('https://osglktbxgzkpendwthar.supabase.co/functions/v1/auth-relay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ n: nonce, code: params.get('code') })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        document.getElementById('text').textContent = 'Sulje tämä ikkuna yläkulman X:llä, niin P-app jatkaa. Sovellus voi myös sulkea ikkunan itse.';
+        btn.textContent = 'Tai avaa P-app';
+        btn.style.background = 'transparent';
+        btn.style.color = '#f2a93b';
+        btn.style.border = '2px solid #f2a93b';
+      }).catch(function () {
+        document.getElementById('text').textContent = 'Palaa P-appiin napauttamalla alla olevaa nappia.';
+      });
+      return;
+    }
+    // Vanha tapa (ilman välitystä): yritetään avata sovellus suoraan.
     setTimeout(function () { location.href = target; }, 300);
   })();
 </script>

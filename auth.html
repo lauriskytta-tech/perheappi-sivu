@@ -35,6 +35,14 @@
       if (v) params.set(k, v);
     });
     var target = to + (to.indexOf('?') >= 0 ? '&' : '?') + params.toString();
+    // Android avaa sovelluksen luotettavimmin intent-linkillä (Expo Go tai asennettu P-app).
+    if (/Android/i.test(navigator.userAgent)) {
+      var m = /^([a-z]+):\/\/(.*)$/.exec(target);
+      if (m) {
+        var pkg = m[1] === 'perheappi' ? 'fi.hyvinpyyhkii.perheappi' : 'host.exp.exponent';
+        target = 'intent://' + m[2] + '#Intent;scheme=' + m[1] + ';package=' + pkg + ';end';
+      }
+    }
     var btn = document.getElementById('go');
     btn.href = target;
     if (params.get('error')) {
